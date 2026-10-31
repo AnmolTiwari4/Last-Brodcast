@@ -5,6 +5,25 @@ from app.config import settings, sqlalchemy_database_url
 from app.models import Base
 
 config = context.config
+
+import os
+
+database_url = os.environ.get("DATABASE_URL")
+
+if not database_url:
+    raise RuntimeError("DATABASE_URL environment variable is missing")
+
+# Normalize Render's PostgreSQL URL for SQLAlchemy
+if database_url.startswith("postgres://"):
+    database_url = database_url.replace(
+        "postgres://", "postgresql://", 1
+    )
+
+config.set_main_option(
+    "sqlalchemy.url",
+    database_url.replace("%", "%%")
+)
+
 config.set_main_option("sqlalchemy.url", sqlalchemy_database_url())
 if config.config_file_name:
     fileConfig(config.config_file_name)

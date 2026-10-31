@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: last-broadcast-api
+    runtime: docker
+    plan: starter
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    disk:
+      name: recordings
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: last-broadcast-db
+          property: connectionString
+      - key: MEDIA_ROOT
+        value: /var/data/media
+      - key: HF_HOME
+        value: /var/data/huggingface
+      - key: FRONTEND_ORIGIN
+        value: https://last-broadcast-web.onrender.com
+      - key: HF_TOKEN
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+
+  - type: web
+    name: last-broadcast-web
+    runtime: docker
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: last-broadcast-api
+          property: host
+
+databases:
+  - name: last-broadcast-db
+    databaseName: last_broadcast
+    user: last_broadcast
+    plan: basic-256mb
+    postgresMajorVersion: "16"

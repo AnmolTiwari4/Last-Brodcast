@@ -1,0 +1,51 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: last_broadcast
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d last_broadcast"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/last_broadcast
+      MEDIA_ROOT: /var/data/media
+      FRONTEND_ORIGIN: http://localhost:3000
+      HF_TOKEN: ${HF_TOKEN:-}
+      HF_MODEL: ${HF_MODEL:-Qwen/Qwen2.5-7B-Instruct-1M}
+      HF_BASE_URL: ${HF_BASE_URL:-https://router.huggingface.co/v1}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      HF_HOME: /var/data/huggingface
+    ports:
+      - "8000:8000"
+    volumes:
+      - api_data:/var/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: localhost:8000
+    environment:
+      NEXT_PUBLIC_API_URL: localhost:8000
+    ports:
+      - "3000:10000"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  api_data:

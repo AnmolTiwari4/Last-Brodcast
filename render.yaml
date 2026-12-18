@@ -43,8 +43,11 @@ services:
     dockerfilePath: ./Dockerfile
 
     envVars:
-      - key: NEXT_PUBLIC_API_URL
-        value: https://last-broadcast-api.onrender.com
+      - key: API_URL
+        fromService:
+          type: web
+          name: last-broadcast-api
+          property: host
 
 databases:
   - name: last-broadcast-db

@@ -28,9 +28,9 @@ For direct API development, create and activate a Python virtual environment ins
 
 ## Deploy to Render
 
-1. Push this repository to a Git provider connected to Render and create a Blueprint from its root `render.yaml`.
+1. Push this repository to a Git provider connected to Render and create a Blueprint from its root `render.yaml`. This provisions both the frontend and API; deploying only the frontend service does not connect it to the backend.
 2. Render provisions two web services and one PostgreSQL database. Add `HF_TOKEN` and `ELEVENLABS_API_KEY` in the backend service environment when those features are enabled.
-3. Set `FRONTEND_ORIGIN` to the deployed frontend origin if the generated Render service URL changes or a custom domain is added.
+3. The Blueprint links the frontend's runtime `API_URL` to the API service host. If creating services manually instead, set the frontend's `API_URL` to the API's HTTPS origin and set the API's `FRONTEND_ORIGIN` to the frontend's HTTPS origin (including any custom domains).
 4. The API web service needs a paid instance for its Persistent Disk. The disk is mounted at `/var/data`, with media at `/var/data/media` and the Hugging Face model cache at `/var/data/huggingface`.
 5. Verify `/health`, the collections routes, database migration logs, and API access from the deployed frontend.
 

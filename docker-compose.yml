@@ -37,10 +37,8 @@ services:
   web:
     build:
       context: ./frontend
-      args:
-        NEXT_PUBLIC_API_URL: localhost:8000
     environment:
-      NEXT_PUBLIC_API_URL: localhost:8000
+      API_URL: http://api:8000
     ports:
       - "3000:10000"
     depends_on:

@@ -38,7 +38,7 @@ Render-specific constraints: service files outside the mounted disk are ephemera
 
 ## Configuration
 
-`.env.example` lists the permitted settings. Never put provider keys in the frontend or commit `.env`. `DATABASE_URL` accepts Render's PostgreSQL URL and is normalized for SQLAlchemy. `HF_TOKEN`/`HF_MODEL` configure Hugging Face chat. `ELEVENLABS_API_KEY` configures speech features. `EMBEDDING_MODEL` selects the local sentence-transformers model. `MEDIA_ROOT` selects the FastAPI-owned local media directory.
+`.env.example` lists the permitted settings. Never put provider keys in the frontend or commit `.env`. `DATABASE_URL` accepts Render's PostgreSQL URL and is normalized for SQLAlchemy. `HF_TOKEN`/`HF_MODEL` configure Hugging Face chat. `ELEVENLABS_API_KEY` configures speech features. `EMBEDDING_MODEL` selects the local sentence-transformers model (`intfloat/multilingual-e5-small` by default). `MEDIA_ROOT` selects the FastAPI-owned local media directory.
 
 ## Phase 1 checks
 
@@ -47,3 +47,21 @@ Render-specific constraints: service files outside the mounted disk are ephemera
 - The home page renders at desktop and mobile widths.
 - `.env`, model/cache files, generated media, local databases, and build artifacts are ignored by Git.
 - No frontend bundle contains provider credentials; the provider adapters are only in `backend/app/services`.
+
+
+## Historical source ingestion
+
+Place one `.md` file per reviewed source in `data/sources/`. Each file starts with YAML front matter containing `title`, `url`, `city`, and `source_type`, followed by the source text:
+
+```markdown
+---
+title: Example source title
+url: https://example.org/source
+city: bhopal
+source_type: historical_document
+---
+
+Source text goes here.
+```
+
+After starting Compose (which runs migrations), ingest the directory with `docker compose exec api python -m app.ingest`. Ingestion uses the configured E5 tokenizer, stores chunks of at most 400 tokens with 50 token overlap, and prefixes stored passage text with `passage: `. A source is identified by its city and URL; reruns update its chunks without creating duplicate source or chunk rows. Compose mounts `./data` read-only at `/app/data` in the API container.

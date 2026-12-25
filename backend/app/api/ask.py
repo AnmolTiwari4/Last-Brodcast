@@ -1,10 +1,12 @@
 import re
+from functools import lru_cache
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.db import get_db
 from app.models import Chunk, Source
@@ -33,12 +35,25 @@ class AskResponse(BaseModel):
     passages: list[PassageResponse]
 
 
+@lru_cache(maxsize=1)
 def get_embeddings() -> LocalEmbeddingService:
     return LocalEmbeddingService()
 
 
+@lru_cache(maxsize=1)
 def get_chat_provider() -> HuggingFaceChatProvider:
     return HuggingFaceChatProvider()
+
+
+def retrieve_passages(db: Session, city: str, query_embedding: list[float]):
+    distance = Chunk.embedding.cosine_distance(query_embedding)
+    return db.execute(
+        select(Chunk, Source)
+        .join(Source, Chunk.source_id == Source.id)
+        .where(Source.city == city, Chunk.embedding.is_not(None))
+        .order_by(distance)
+        .limit(5)
+    ).all()
 
 
 @router.post("/ask", response_model=AskResponse)
@@ -56,15 +71,8 @@ async def ask(
         raise HTTPException(status_code=422, detail="City must not be blank")
 
     try:
-        query_embedding = embeddings.encode([question], kind="query")[0]
-        distance = Chunk.embedding.cosine_distance(query_embedding)
-        rows = db.execute(
-            select(Chunk, Source)
-            .join(Source, Chunk.source_id == Source.id)
-            .where(Source.city == city, Chunk.embedding.is_not(None))
-            .order_by(distance)
-            .limit(5)
-        ).all()
+        query_embedding = (await run_in_threadpool(embeddings.encode, [question], kind="query"))[0]
+        rows = await run_in_threadpool(retrieve_passages, db, city, query_embedding)
     except Exception as exc:
         raise HTTPException(status_code=503, detail="Source search is temporarily unavailable") from exc
 

@@ -19,9 +19,20 @@ class ChatProvider(Protocol):
 class HuggingFaceChatProvider:
     """OpenAI-compatible chat completions through Hugging Face Inference Providers."""
 
-    async def complete(self, messages: list[dict[str, str]]) -> str:
+    async def check_model_available(self) -> None:
         if not settings.hf_token:
             raise RuntimeError("HF_TOKEN is not configured")
+        async with httpx.AsyncClient(timeout=30) as client:
+            response = await client.get(
+                f"{settings.hf_base_url.rstrip('/')}/models/{settings.hf_model}",
+                headers={"Authorization": f"Bearer {settings.hf_token}"},
+            )
+            if response.status_code == 404:
+                raise RuntimeError(f"HF_MODEL '{settings.hf_model}' is not available through the configured Hugging Face router")
+            response.raise_for_status()
+
+    async def complete(self, messages: list[dict[str, str]]) -> str:
+        await self.check_model_available()
         async with httpx.AsyncClient(timeout=90) as client:
             response = await client.post(
                 f"{settings.hf_base_url.rstrip('/')}/chat/completions",

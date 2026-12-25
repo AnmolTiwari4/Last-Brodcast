@@ -26,10 +26,12 @@ services:
       HF_BASE_URL: ${HF_BASE_URL:-https://router.huggingface.co/v1}
       ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
       HF_HOME: /var/data/huggingface
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-small}
     ports:
       - "8000:8000"
     volumes:
       - api_data:/var/data
+      - ./data:/app/data:ro
     depends_on:
       db:
         condition: service_healthy

@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/last_broadcast"
     media_root: str = "./media"
     frontend_origin: str = "http://localhost:3000"
-    embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    embedding_model: str = "intfloat/multilingual-e5-small"
     hf_token: str = ""
     hf_model: str = "Qwen/Qwen2.5-7B-Instruct-1M"
     hf_base_url: str = "https://router.huggingface.co/v1"

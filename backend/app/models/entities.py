@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import DateTime, ForeignKey, String, Text, func
+from sqlalchemy import DateTime, ForeignKey, String, Text, func, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from pgvector.sqlalchemy import Vector
@@ -38,6 +38,7 @@ class Source(Timestamped, Base):
     title: Mapped[str] = mapped_column(String(500))
     url: Mapped[str] = mapped_column(Text)
     source_type: Mapped[str] = mapped_column(String(80), default="historical_document")
+    city: Mapped[str] = mapped_column(String(120), default="bhopal", server_default=text("'bhopal'"), index=True)
 
 
 class Recording(Timestamped, Base):

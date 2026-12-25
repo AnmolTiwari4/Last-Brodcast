@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     frontend_origin: str = "http://localhost:3000"
     embedding_model: str = "intfloat/multilingual-e5-small"
     hf_token: str = ""
-    hf_model: str = "Qwen/Qwen2.5-7B-Instruct-1M"
+    hf_model: str = "Qwen/Qwen2.5-7B-Instruct"
     hf_base_url: str = "https://router.huggingface.co/v1"
     elevenlabs_api_key: str = ""
     model_config = SettingsConfigDict(env_file="../.env", extra="ignore")

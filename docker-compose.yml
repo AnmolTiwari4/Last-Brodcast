@@ -22,7 +22,7 @@ services:
       MEDIA_ROOT: /var/data/media
       FRONTEND_ORIGIN: http://localhost:3000
       HF_TOKEN: ${HF_TOKEN:-}
-      HF_MODEL: ${HF_MODEL:-Qwen/Qwen2.5-7B-Instruct-1M}
+      HF_MODEL: ${HF_MODEL:-Qwen/Qwen2.5-7B-Instruct}
       HF_BASE_URL: ${HF_BASE_URL:-https://router.huggingface.co/v1}
       ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
       HF_HOME: /var/data/huggingface
